@@ -1,0 +1,5 @@
+import {geocode} from './maps.mjs';
+export async function weather(region,date){
+ try{const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);const delta=(Date.parse(date)-Date.parse(today))/86400000;if(!Number.isFinite(delta)||delta<0||delta>15)return {status:'예보 제공 기간 밖',region,date};
+ const {lat,lng}=await geocode(region);const q=new URLSearchParams({latitude:lat,longitude:lng,daily:'weather_code,precipitation_probability_max,temperature_2m_max,temperature_2m_min',timezone:'Asia/Seoul',start_date:date,end_date:date});const r=await fetch('https://api.open-meteo.com/v1/forecast?'+q,{signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error();const d=(await r.json()).daily;if(!d?.time?.includes(date))throw Error();const code=d.weather_code[0],rain=d.precipitation_probability_max[0];return {status:'예보',date,region,code,rain,max:d.temperature_2m_max[0],min:d.temperature_2m_min[0],indoor:code>=51||rain>=70||d.temperature_2m_max[0]>=33||d.temperature_2m_max[0]<=0};}catch{return {status:'날씨 조회 불가',region,date};}
+}

@@ -12,3 +12,16 @@ export async function tourSearch(region,date,kind='events'){
  const iso=s=>String(s||'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');const local=region.split(/\s+/).slice(area?1:0).join(' ');
  return rows.filter(e=>kind!=='events'||(iso(e.eventstartdate)<=date&&iso(e.eventenddate)>=date&&(!local||String(e.addr1).includes(local))&& (area||String(e.addr1).includes(region)))).map(e=>({title:e.title,place:e.addr1||'',district:e.addr2||'',start:iso(e.eventstartdate),end:iso(e.eventenddate),fee:'요금 확인 필요',category:kind==='stay'?'숙박':kind==='spots'?'관광명소':'축제·행사',time:'시간 확인 필요',url:'https://korean.visitkorea.or.kr/search/search_list.do?keyword='+encodeURIComponent(e.title),source:'한국관광공사 TourAPI'})).slice(0,100);
 }
+
+// Only display a provider photo when both name and street address match.
+export async function foodPhoto(p){
+ const key=process.env.TOUR_API_KEY;if(!key)return null;
+ const q=new URLSearchParams({serviceKey:key,MobileOS:'ETC',MobileApp:'HyoJiDate',_type:'json',numOfRows:'20',pageNo:'1',keyword:p.name,contentTypeId:'39'});
+ try{const r=await fetch('https://apis.data.go.kr/B551011/KorService2/searchKeyword2?'+q,{signal:AbortSignal.timeout(5000)});if(!r.ok)return null;const j=await r.json();let rows=j.response?.body?.items?.item||[];if(!Array.isArray(rows))rows=[rows];const norm=s=>String(s||'').replace(/\s/g,'').replace(/^서울특별시/,'서울').replace(/^부산광역시/,'부산');const hit=rows.find(x=>norm(x.title)===norm(p.name)&&norm(x.addr1)===norm(p.address)&&x.firstimage&&String(x.cpyrhtDivCd)==='Type1');if(!hit)return null;const u=new URL(hit.firstimage);return u.protocol==='https:'?u.href:null;}catch{return null;}
+}
+export async function openingInfo(p,date,time,end){
+ const key=process.env.TOUR_API_KEY;if(!key||p.event)return null;
+ const base={serviceKey:key,MobileOS:'ETC',MobileApp:'HyoJiDate',_type:'json'};const get=async(endpoint,params)=>{const r=await fetch('https://apis.data.go.kr/B551011/KorService2/'+endpoint+'?'+new URLSearchParams({...base,...params}),{signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error();let a=(await r.json()).response?.body?.items?.item||[];return Array.isArray(a)?a:[a];};
+ const norm=s=>String(s||'').replace(/\s/g,'').replace(/^서울특별시/,'서울').replace(/^부산광역시/,'부산');
+ try{const rows=await get('searchKeyword2',{keyword:p.name,numOfRows:'20',pageNo:'1'});const hit=rows.find(x=>norm(x.title)===norm(p.name)&&norm(x.addr1)===norm(p.address));if(!hit)return null;const [d]=await get('detailIntro2',{contentId:hit.contentid,contentTypeId:hit.contenttypeid});if(!d)return null;const clean=s=>String(s||'').replace(/<[^>]*>/g,' ').slice(0,500);const hours=clean(d.opentimefood||d.usetime||d.usetimeculture||d.opentime||d.usetimeleports),rest=clean(d.restdatefood||d.restdate||d.restdateculture||d.restdateleports);if(!hours&&!rest)return null;const day='일월화수목금토'[new Date(date+'T12:00:00+09:00').getUTCDay()];const closed=new RegExp('^매주\\s*'+day+'요일(?:\\s*휴무)?$').test(rest.trim())||rest.trim()===day+'요일';const range=hours.trim().match(/^(?:매일\s*)?([01]\d|2[0-3]):([0-5]\d)\s*[~–-]\s*([01]\d|2[0-4]):([0-5]\d)$/);const start=range&&range[1]+':'+range[2],finish=range&&range[3]+':'+range[4];const outsideHours=!!(range&&start<finish&&time&&end&&(time<start||end>finish));return {hours,rest,closed,outsideHours,source:'한국관광공사',status:closed?'정기휴무 정보와 방문일 일치':'운영정보 제공 · 방문 전 확인'};}catch{return null;}
+}
