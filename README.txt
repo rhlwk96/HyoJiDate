@@ -1,4 +1,4 @@
-HyoJidate v0.4 / Node.js 22 권장, 외부 패키지 없음.
+HyoJiDate v0.4 / Node.js 22 권장, 외부 패키지 없음.
 1. https://data.seoul.go.kr/dataList/OA-15486/A/1/datasetView.do 에서 인증키 신청.
 2. 압축 해제 후 해당 폴더에서 PowerShell 실행:
    $env:SEOUL_API_KEY='발급받은 키'
@@ -11,3 +11,13 @@ HyoJidate v0.4 / Node.js 22 권장, 외부 패키지 없음.
  v0.4: 시간대, 복수 취향, 이동수단, 3종 코스, 활동 교체, 지도 검색 링크, 일정 텍스트 공유. 실제 장소 검색 API 및 AI 미연결. 메모는 저장용.
 
  v0.5: KAKAO_REST_API_KEY 환경변수 등록 후 실제 장소 검색 버튼 사용. 영업시간, 가격, 이동시간은 검증되지 않음.
+
+v0.6: NAVER API HUB 지역/블로그 검색 추가. NAVER_CLIENT_ID, NAVER_CLIENT_SECRET 환경변수 필요. 검색 API 이용 권한 필요. 지역 검색 결과는 최대 5개, 블로그는 10개. 결과는 제공 순서대로 일시 표시하며 저장/자동 일정 반영하지 않음. 기존 카카오 검색 및 일정 반영 유지. 지도 SDK 미연동. 공식 문서: https://api.ncloud-docs.com/docs/naver-api-hub-search-local
+
+ v0.7: NAVER_MAP_CLIENT_ID / NAVER_MAP_CLIENT_SECRET. 지도는 카카오에서 선택한 좌표를 표시하며 자동차 경로만 조회합니다.
+
+v0.7.1: 카카오 장소 API 제거. 네이버 지역 검색 제공 순서 TOP 3 자동 조회(테마별), 직접 입력한 장소의 주소를 Geocoding으로 조회. 검색 결과 자체는 저장하거나 재정렬하지 않음. 실제 AI 평가, 영업시간, 가격 및 거리 기반 순위 미구현. 기존 GitHub의 places.mjs는 삭제해도 됨. 카카오톡 공유는 유지.
+
+[v0.8] 1~3일 일정, 일차별 전국 지역 자유 입력, 장소 추가/삭제, 숙소, 일차별 지도 및 예산. 서울 외 행사 API 미연동. 실제 API 및 브라우저 검증 필요.
+
+ v0.9: TOUR_API_KEY에 공공데이터포털 한국관광공사 국문 관광정보 서비스 일반 인증키(Decoding)를 등록. 전국 축제/관광명소/숙박 검색. 행사 조회는 해당 연도 시작일 기준 최대 1000건 탐색, 이전 연도 시작 행사 누락 가능.
