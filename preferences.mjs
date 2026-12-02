@@ -5,3 +5,7 @@ export function preferredQuery(s,p){if(s.query)return s.query;p=normalizePrefere
 export function budgetQuery(s,p,level){const base=preferredQuery(s,p);const hint=({'저렴':{'맛집':'가성비','감성 카페':'가성비','숙소':'가성비'},'고급':{'맛집':'고급','감성 카페':'프리미엄','숙소':'고급 호텔'}})[level]?.[s.category];return [hint,purposeHints[normalizePreferences(p).purpose]?.[s.category],base||({'맛집':'식당','감성 카페':'카페','숙소':'숙소'})[s.category]].filter(Boolean).join(' ')||base;}
 
 export const purposeHints={ '일상 데이트':{'맛집':'편안한','감성 카페':'분위기 좋은'},'기념일':{'맛집':'기념일 분위기 좋은','감성 카페':'기념일 디저트','산책':'야경'},'여행':{'맛집':'지역 특색','감성 카페':'지역 명소','산책':'명소'},'힐링':{'맛집':'조용한','감성 카페':'조용한','산책':'숲 공원','실내 체험':'힐링'}};
+
+// Explicit positive food requests override generic meal search hints.
+export function requestedFood(notes){const text=String(notes||'').slice(0,1000);const foods=['치킨','파스타','피자','삼겹살','초밥','스시','라멘','떡볶이','햄버거','곱창','족발','보쌈','냉면','국밥','쌀국수','마라탕','스테이크','돈까스','돈가스','회'];return foods.filter(f=>{const i=text.indexOf(f);if(i<0)return false;const after=text.slice(i+f.length,i+f.length+25);const before=text.slice(Math.max(0,i-12),i);return !/^(?:을|를|은|는|이|가)?\s*(?:말고|제외|빼|싫|안\s*먹|먹기\s*싫)/.test(after)&&!/제외할|싫어하는/.test(before)&&/^(?:을|를|은|는|이|가)?\s*(?:먹고\s*싶|먹을|먹자|먹기|먹는|원해|추천|필수|좋아|먹고|$)/.test(after.trim());});}
+export function assignFoodRequests(steps,notes){const foods=requestedFood(notes), meals=steps.filter(s=>s.category==='맛집');const ordered=[...meals.filter(s=>s.meal==='저녁 식사'),...meals.filter(s=>s.meal!=='저녁 식사')];return new Map(foods.slice(0,ordered.length).map((f,i)=>[ordered[i],f]));}
