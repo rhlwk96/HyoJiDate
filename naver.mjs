@@ -1,4 +1,4 @@
-const terms={숙소:"호텔 숙소",기타:"관광 명소",'맛집':'맛집','감성 카페':'카페','전시':'미술관','팝업스토어':'팝업스토어','공연':'공연장','산책':'공원','실내 체험':'보드게임','이색 체험':'공방'};
+const terms={숙소:"호텔 숙소",기타:"관광 명소",'맛집':'맛집','감성 카페':'카페','전시':'미술관','팝업스토어':'팝업스토어','공연':'공연장','산책':'공원','야외 활동':'야외 체험','실내 체험':'보드게임','이색 체험':'공방'};
 const plain=s=>String(s||'').replace(/<\/?b>/gi,'');
 export async function searchNaver(region,category,kind='local',sort='random',query=''){
  if(!Object.hasOwn(terms,category)||!region.trim()||region.length>80)throw Error('검색 조건을 확인하세요.');
